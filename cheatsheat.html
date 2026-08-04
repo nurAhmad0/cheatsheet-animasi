@@ -1,0 +1,392 @@
+src/
+├── components/          <-- TEMPAT A: Komponen Atom/Kecil (Reusable/Bisa dipakai berulang)
+│   ├── Button/
+│   │   ├── Button.jsx   <-- Kode Tombol
+│   │   └── Button.css   <-- Style Tombol
+│   └── Input/
+│       └── Input.jsx
+│
+├── modules/             <-- TEMPAT B: Menyusun Komponen Spesifik (Fitur/Area Kompleks)
+│   └── Sidebar/
+│       ├── components/  <-- Sub-komponen khusus Sidebar
+│       │   ├── SidebarItem.jsx
+│       │   └── SidebarHeader.jsx
+│       ├── Sidebar.jsx  <-- Menyusun komponen-komponen khusus sidebar di atas
+│       └── Sidebar.css
+│
+├── pages/               <-- TEMPAT C: Menggabungkan Semua Bagian Menjadi 1 Halaman Utuh
+│   └── DashboardPage.jsx
+│
+└── App.jsx              <-- Pengatur Router/Navigasi Halaman Utama
+
+
+
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catatan & Cheatsheet Animasi CSS Modern</title>
+  <style>
+    /* ==========================================================================
+       1. BASE STYLES & LAYOUT (Pondasi Tampilan Catatan)
+       ========================================================================== */
+    :root {
+      --bg-dark: #0f172a;
+      --card-bg: #1e293b;
+      --accent-color: #38bdf8;
+      --text-color: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-color);
+      line-height: 1.6;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    h1, h2, h3 {
+      color: var(--accent-color);
+    }
+
+    .header-box {
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 15px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 25px;
+    }
+
+    code {
+      background-color: #0f172a;
+      color: #f43f5e;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+    }
+
+    /* ==========================================================================
+       2. CHEATSHEET TABLE STYLES
+       ========================================================================== */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    th {
+      background-color: #0f172a;
+      color: var(--accent-color);
+    }
+
+    /* ==========================================================================
+       3. DEMO ANIMASI & IMPLEMENTASI (PLAYGROUND) - DENGAN PENJELASAN BARIS
+       ========================================================================== */
+    .demo-area {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+
+    .demo-box {
+      width: 120px;
+      height: 100px;
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      text-align: center;
+      font-size: 14px;
+      
+      /* PROPERTI ANIMASI PENDUKUNG: */
+      cursor: pointer;          /* KURSOR: Mengubah ikon mouse jadi 'tangan' agar user tahu elemen ini interaktif */
+      user-select: none;       /* CEK KURSOR: Mencegah teks terblok hitam jika diklik berulang kali dengan cepat */
+      will-change: transform;  /* OPTIMASI GPU: Memberitahu browser lebih awal bahwa elemen ini akan digerakkan, 
+                                  sehingga browser menyiapkan jalur khusus GPU agar animasi tidak patah-patah */
+    }
+
+    /* --------------------------------------------------------------------------
+       CONTOH 1: TRANSITION & TRANSFORM (Hover Effect)
+       -------------------------------------------------------------------------- */
+    .box-hover {
+      /* Mendaftarkan transisi pada kondisi diam (Awal):
+         - transform 0.3s ease : Perubahan bentuk/posisi berjalan 0.3 detik dengan irama halus (ease)
+         - opacity 0.3s ease   : Perubahan transparansi berjalan 0.3 detik
+         - box-shadow 0.3s ease: Perubahan bayangan berjalan 0.3 detik
+         ALASAN PAKAI INI: Agar saat mouse masuk ATAU keluar, perubahannya tidak mengagetkan (mulus dua arah) */
+      transition: transform 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .box-hover:hover {
+      /* STATE AKHIR (Saat kursor menempel di elemen):
+         - translateY(-10px): Menggeser posisi 10px ke ATAS (Nilai minus = ke atas di sumbu Y).
+         - scale(1.05)      : Memperbesar elemen sebesar 5% dari ukuran aslinya.
+         ALASAN PAKAI TRANSFORM: transform diproses oleh GPU (Composite Layer), jauh lebih hemat daya 
+         daripada mengubah 'margin-top' atau 'top' yang memaksa CPU melakukan kalkulasi ulang (Reflow/Layout). */
+      transform: translateY(-10px) scale(1.05);
+
+      /* Efek Bayangan Menyala: Memberikan ilusi kedalaman (elemen seolah-olah terangkat mendekati mata) */
+      box-shadow: 0 10px 20px rgba(168, 85, 247, 0.4);
+    }
+
+    /* --------------------------------------------------------------------------
+       CONTOH 2: KEYFRAMES ANIMATION (Loading Spinner)
+       -------------------------------------------------------------------------- */
+    /* ALASAN PAKAI @KEYFRAMES: Digunakan untuk gerakan yang berjalan otomatis tanpa butuh dipicu hover.
+       @keyframes menentukan 'peta alur' animasi dari waktu awal sampai akhir. */
+    @keyframes spinUtama {
+      0% {
+        /* STATE AWAL (0%): Poros rotasi dimulai dari 0 derajat */
+        transform: rotate(0deg);
+      }
+      100% {
+        /* STATE AKHIR (100%): Elemen telah berputar penuh 1 lingkaran (360 derajat) */
+        transform: rotate(360deg);
+      }
+    }
+
+    .box-spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid var(--border-color);
+      
+      /* border-top memberikan warna beda di satu sisi agar lingkaran terlihat berputar saat diputar 360deg */
+      border-top: 5px solid var(--accent-color); 
+      border-radius: 50%; /* Membuat kotak menjadi lingkaran sempurna */
+
+      /* MENJALANKAN ANIMASI:
+         - spinUtama : Memanggil nama aturan @keyframes yang dibuat di atas.
+         - 1s        : Durasi untuk menyelesaikan 1 kali putaran (1 detik).
+         - linear    : Kecepatan konstan dari awal sampai akhir (tidak ada efek melambat/cepat) agar putaran terasa konsisten.
+         - infinite  : Animasi diulang terus-menerus tanpa henti.
+         ALASAN: Kombinasi ini adalah standar industri paling efisien untuk membuat komponen Loading Icon. */
+      animation: spinUtama 1s linear infinite;
+    }
+
+    /* --------------------------------------------------------------------------
+       CONTOH 3: PULSE / PING (Notifikasi / Attention Grabber)
+       -------------------------------------------------------------------------- */
+    @keyframes pulseEfek {
+      0% {
+        /* Frame awal: Mengecil sedikit (95%) dan agak agak redup (transparansi 70%) */
+        transform: scale(0.95);
+        opacity: 0.7;
+      }
+      50% {
+        /* Frame tengah (0.75 detik): Membesar 10% (110%) dan sangat jelas (transparansi 100%) */
+        transform: scale(1.1);
+        opacity: 1;
+      }
+      100% {
+        /* Frame akhir (1.5 detik): Kembali mengecil dan redup seperti awal */
+        transform: scale(0.95);
+        opacity: 0.7;
+      }
+    }
+
+    .box-pulse {
+      /* MENJALANKAN ANIMASI PULSE:
+         - pulseEfek   : Memanggil nama @keyframes di atas.
+         - 1.5s        : Butuh waktu 1.5 detik untuk 1 siklus denyutan penuh.
+         - ease-in-out : Gerakan denyut membesar & mengecil secara halus di awal dan akhir siklus.
+         - infinite    : Berdenyut terus-menerus.
+         ALASAN: Kombinasi scale + opacity sangat efektif menarik perhatian mata user (cocok untuk tombol Call to Action/Diskon/Badge Notifikasi) */
+      animation: pulseEfek 1.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    
+    <!-- HEADER CATATAN -->
+    <div class="header-box">
+      <h1>📚 Catatan & Cheatsheet Modul Animasi CSS</h1>
+      <p>Panduan lengkap konsep, fungsi properti, cheatsheet, dan contoh implementasi langsung.</p>
+    </div>
+
+    <!-- SEKSI 1: KONSEP DASAR -->
+    <div class="card">
+      <h2>🧠 1. Konsep Dasar & Persiapan Animasi</h2>
+      <p>Membuat animasi CSS membutuhkan 3 komponen utama:</p>
+      <ul>
+        <li><b>Elemen HTML:</b> Subjek/aktor yang akan digerakkan (misal: <code>&lt;div&gt;</code>, <code>&lt;button&gt;</code>).</li>
+        <li><b>State Awal (CSS Default):</b> Tampilan asli elemen saat diam, beserta konfigurasi <code>transition</code>.</li>
+        <li><b>State Akhir / Keyframes:</b> Kondisi perubahan bentuk/posisi (misal saat <code>:hover</code> atau lewat <code>@keyframes</code>).</li>
+      </ul>
+      <p><b>⚠️ Alasan Penting:</b> Selalu utamakan mengoptimalkan properti <code>transform</code> dan <code>opacity</code> karena diproses langsung oleh GPU <i>(Hardware Acceleration)</i> sehingga tidak membuat browser lag.</p>
+    </div>
+
+    <!-- SEKSI 2: CHEATSHEET TRANSFORM -->
+    <div class="card">
+      <h2>📜 2. Cheatsheet: Properti <code>transform</code></h2>
+      <p>Properti ini berguna mengubah bentuk/posisi tanpa merusak tata letak elemen lain.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Fungsi CSS</th>
+            <th>Kegunaan / Fungsi Utama</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>transform</code></td>
+            <td>Wadah utama untuk menerapkan modifikasi bentuk/posisi pada elemen.</td>
+          </tr>
+          <tr>
+            <td><code>translate(x, y)</code></td>
+            <td>Menggeser elemen berdasarkan sumbu X (horizontal) dan Y (vertikal). Misal: <code>translate(10px, -20px)</code>.</td>
+          </tr>
+          <tr>
+            <td><code>translateX(x)</code></td>
+            <td>Khusus menggeser elemen ke kanan (positif) atau ke kiri (negatif).</td>
+          </tr>
+          <tr>
+            <td><code>translateY(y)</code></td>
+            <td>Khusus menggeser elemen ke bawah (positif) atau ke atas (negatif).</td>
+          </tr>
+          <tr>
+            <td><code>scale(x, y)</code></td>
+            <td>Mengubah ukuran elemen (zoom in/out). Nilai <code>1</code> = normal, <code>1.5</code> = membesar 150%, <code>0.5</code> = mengecil 50%.</td>
+          </tr>
+          <tr>
+            <td><code>rotate(deg)</code></td>
+            <td>Memutar elemen sesuai derajat. Misal: <code>rotate(45deg)</code> memutar 45 derajat searah jarum jam.</td>
+          </tr>
+          <tr>
+            <td><code>skew(x, y)</code></td>
+            <td>Mencondongkan/memiringkan sudut elemen (efek jajar genjang). Misal: <code>skew(10deg)</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SEKSI 3: CHEATSHEET TRANSITION & ANIMATION -->
+    <div class="card">
+      <h2>📜 3. Cheatsheet: <code>transition</code> vs <code>@keyframes</code></h2>
+      
+      <h3>A. Properti <code>transition</code> (Untuk Transisi 2 Arah / Hover)</h3>
+      <table>
+        <tr>
+          <th>Properti</th>
+          <th>Kegunaan</th>
+        </tr>
+        <tr>
+          <td><code>transition-property</code></td>
+          <td>Menentukan properti apa yang dianimasikan (misal: <code>transform</code>, <code>opacity</code>, atau <code>all</code>).</td>
+        </tr>
+        <tr>
+          <td><code>transition-duration</code></td>
+          <td>Durasi lamanya transisi berjalan. Misal: <code>0.3s</code> atau <code>300ms</code>.</td>
+        </tr>
+        <tr>
+          <td><code>transition-timing-function</code></td>
+          <td>Irama/kecepatan pergerakan: <code>ease</code> (default), <code>linear</code> (konstan), <code>ease-in-out</code>, atau <code>cubic-bezier()</code>.</td>
+        </tr>
+        <tr>
+          <td><code>transition-delay</code></td>
+          <td>Waktu tunggu/jeda sebelum transisi dimulai. Misal: <code>0.1s</code>.</td>
+        </tr>
+      </table>
+
+      <h3 style="margin-top: 25px;">B. Properti <code>animation</code> & <code>@keyframes</code> (Animasi Kompleks)</h3>
+      <table>
+        <tr>
+          <th>Properti</th>
+          <th>Kegunaan</th>
+        </tr>
+        <tr>
+          <td><code>@keyframes</code></td>
+          <td>Blok kode untuk menentukan alur animasi dari tahap 0% hingga 100%.</td>
+        </tr>
+        <tr>
+          <td><code>animation-name</code></td>
+          <td>Memanggil nama <code>@keyframes</code> yang sudah disiapkan.</td>
+        </tr>
+        <tr>
+          <td><code>animation-iteration-count</code></td>
+          <td>Jumlah pengulangan animasi: angka spesifik (misal: <code>3</code>) atau <code>infinite</code> (terus-menerus).</td>
+        </tr>
+        <tr>
+          <td><code>animation-direction</code></td>
+          <td>Arah alur: <code>normal</code>, <code>reverse</code> (terbalik), atau <code>alternate</code> (bolak-balik).</td>
+        </tr>
+        <tr>
+          <td><code>animation-fill-mode</code></td>
+          <td>Menentukan tampilan elemen setelah animasi selesai: <code>forwards</code> (tahan di frame terakhir).</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- SEKSI 4: CONTOH IMPLEMENTASI SEKALIGUS PENJELASAN -->
+    <div class="card">
+      <h2>🚀 4. Live Demo & Contoh Implementasi</h2>
+      <p>Arahkan kursor atau lihat pergerakan kotak di bawah ini:</p>
+
+      <div class="demo-area">
+        
+        <!-- DEMO 1: HOVER CARD (TRANSITION + TRANSFORM) -->
+        <div>
+          <!-- Elemen wadah aktor animasi dengan kelas .demo-box dan .box-hover -->
+          <div class="demo-box box-hover">Arahkan Mouse</div>
+          <p><small><b>Hover Card:</b> Menggunakan <code>transition</code> + <code>translateY</code> + <code>scale</code>.</small></p>
+        </div>
+
+        <!-- DEMO 2: LOADING SPINNER (KEYFRAMES + ROTATE) -->
+        <div>
+          <div style="width: 120px; display:flex; justify-content:center;">
+            <!-- Elemen aktor spinner lingkaran dengan kelas .box-spinner -->
+            <div class="box-spinner"></div>
+          </div>
+          <p><small><b>Loading Spinner:</b> Menggunakan <code>@keyframes</code> + <code>rotate</code> + <code>infinite</code>.</small></p>
+        </div>
+
+        <!-- DEMO 3: PULSE / PING (KEYFRAMES + SCALE + OPACITY) -->
+        <div>
+          <!-- Elemen aktor denyutan dengan kelas .demo-box dan .box-pulse -->
+          <div class="demo-box box-pulse">Pulse / Ping</div>
+          <p><small><b>Attention Grabber:</b> Menggunakan <code>@keyframes</code> + <code>scale</code> + <code>opacity</code>.</small></p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SEKSI 5: MATERI TAMBAHAN WAKTU MENDATANG -->
+    <div class="card">
+      <h2>📌 5. Properti Tambahan yang Sangat Useful (Bonus)</h2>
+      <ul>
+        <li><code>will-change: transform;</code> $\rightarrow$ Memberitahu browser lebih awal bahwa elemen ini akan dianimasikan, sehingga browser menyiapkan optimasi GPU secara maksimal.</li>
+        <li><code>cursor: pointer;</code> $\rightarrow$ Menandai bahwa elemen animasi tersebut interaktif dan bisa diklik oleh user.</li>
+        <li><code>user-select: none;</code> $\rightarrow$ Mencegah teks terblok secara tidak sengaja saat user mengklik atau berinteraksi cepat dengan elemen animasi.</li>
+      </ul>
+    </div>
+
+  </div>
+
+</body>
+</html>

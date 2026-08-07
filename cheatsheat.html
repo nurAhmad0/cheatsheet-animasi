@@ -390,3 +390,28 @@ src/
 
 </body>
 </html>
+
+
+
+  src/
+├── components/           <-- TEMPAT A: Komponen Atom / UI Basic (UI Murni & Reusable)
+│   ├── Button/
+│   │   ├── Button.jsx    <-- [LOGIKA]: Hanya logika internal visual (misal: hover animation).
+│   │   └── Button.css    <-- Menerima event handler via props (onClick={props.onClick})
+│   └── Input/
+│       └── Input.jsx     <-- Menerima event via props (onChange={props.onChange})
+│
+├── modules/              <-- TEMPAT B: Fitur Terisolasi (Punya Logika Bisnis Fiturnya Sendiri)
+│   └── Sidebar/
+│       ├── components/   <-- Sub-komponen khusus Sidebar
+│       │   ├── SidebarItem.jsx
+│       │   └── SidebarHeader.jsx
+│       ├── Sidebar.jsx   <-- [LOGIKA]: Menangani state internal (misal: state isOpen/isCollapsed)
+│       └── Sidebar.css   <-- Menangani event handler navigasi antar menu di sidebar
+│
+├── pages/                <-- TEMPAT C: Halaman Utama (Pengatur Logika Bisnis & Data Utama)
+│   └── DashboardPage.jsx <-- [LOGIKA]: Paling banyak logika utama (Fetch Data API, Submit Form, 
+│                             Logout). Fungsi event handler dibuat di sini, lalu DIOPER (passed down) 
+│                             ke <Sidebar /> atau <Button />
+│
+└── App.jsx               <-- Pengatur Router / Provider Global (Theme, Auth Context)
